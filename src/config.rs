@@ -6,6 +6,8 @@
 
 use std::time::Duration;
 
+use crate::prompt::PromptRules;
+
 /// Base URL and optional server-side API key of one provider.
 #[derive(Clone)]
 pub struct ProviderEndpoint {
@@ -36,6 +38,8 @@ pub struct Config {
     pub kie_upload_base_url: String,
     /// Optional JSON file whose models are added to the built-in ones.
     pub models_file: Option<String>,
+    /// Prompt rewrites (PROMPT_STYLE, EDIT_PROMPT_PREFIX).
+    pub prompt: PromptRules,
 }
 
 impl Config {
@@ -58,6 +62,10 @@ impl Config {
             },
             kie_upload_base_url: env_or("KIE_UPLOAD_BASE_URL", "https://kieai.redpandaai.co"),
             models_file: env_opt("MODELS_FILE"),
+            prompt: PromptRules {
+                style: env_opt("PROMPT_STYLE"),
+                edit_prefix: env_opt("EDIT_PROMPT_PREFIX"),
+            },
         })
     }
 }
@@ -76,6 +84,7 @@ impl std::fmt::Debug for Config {
             .field("kie", &self.kie)
             .field("kie_upload_base_url", &self.kie_upload_base_url)
             .field("models_file", &self.models_file)
+            .field("prompt", &self.prompt)
             .finish()
     }
 }

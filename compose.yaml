@@ -5,8 +5,8 @@
 services:
   image-adapter:
     # Built from this repository by Docker or Arcane; pin a tag.
-    build: https://github.com/fr-timothe/openai-image-adapter.git#v0.1.0
-    image: openai-image-adapter:0.1.0
+    build: https://github.com/fr-timothe/openai-image-adapter.git#v0.2.0
+    image: openai-image-adapter:0.2.0
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
@@ -17,5 +17,8 @@ services:
       KIE_API_KEY: ${KIE_API_KEY:-}
       # Optional. Set it to require this bearer token from callers.
       ADAPTER_TOKEN: ${ADAPTER_TOKEN:-}
+      # Optional prompt rewrites (README, "Scene tool style").
+      PROMPT_STYLE: ${PROMPT_STYLE:-}
+      EDIT_PROMPT_PREFIX: ${EDIT_PROMPT_PREFIX:-}
     ports:
       - 127.0.0.1:8080:8080
