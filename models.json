@@ -1,0 +1,47 @@
+[
+  {
+    "id": "wavespeed/seedream-v5.5",
+    "provider": "wavespeed",
+    "text_to_image": "bytedance/seedream-v5.5",
+    "image_to_image": "bytedance/seedream-v5.5/edit",
+    "image_field": "images",
+    "max_images": 10,
+    "aspect_ratio": {
+      "field": "aspect_ratio",
+      "values": ["1:1", "1:2", "2:1", "1:3", "3:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "9:21", "21:9"]
+    },
+    "resolution": {
+      "field": "resolution",
+      "steps": [
+        { "max_side": 1024, "value": "1k" },
+        { "max_side": 1536, "value": "1.5k" },
+        { "max_side": 2048, "value": "2k" },
+        { "max_side": 3072, "value": "3k" }
+      ]
+    }
+  },
+  {
+    "id": "kie/seedream-5.5",
+    "provider": "kie",
+    "text_to_image": "seedream/5-5-text-to-image",
+    "image_to_image": "seedream/5-5-image-to-image",
+    "image_field": "image_urls",
+    "max_images": 10,
+    "aspect_ratio": {
+      "field": "aspect_ratio",
+      "values": ["1:1", "4:3", "3:4", "16:9", "9:16", "2:3", "3:2", "21:9"]
+    },
+    "resolution": {
+      "field": "size",
+      "steps": [
+        { "max_side": 1024, "value": "1K" },
+        { "max_side": 1536, "value": "1.5K" },
+        { "max_side": 2048, "value": "2K" },
+        { "max_side": 3072, "value": "3K" }
+      ]
+    },
+    "defaults": {
+      "text_to_image": { "aspect_ratio": "1:1" }
+    }
+  }
+]

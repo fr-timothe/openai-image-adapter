@@ -1,0 +1,18 @@
+# Standalone stack. To run the adapter next to an app in the same Compose
+# project (Lumiverse, for example), copy the `image-adapter` service into
+# that project instead: the app then reaches http://image-adapter:8080/v1
+# and no port is published.
+services:
+  image-adapter:
+    # Built from this repository by Docker or Arcane; pin a tag.
+    build: https://github.com/fr-timothe/openai-image-adapter.git#v0.1.0
+    image: openai-image-adapter:0.1.0
+    restart: unless-stopped
+    environment:
+      # Optional. Empty: callers send the provider key as their bearer token.
+      WAVESPEED_API_KEY: ${WAVESPEED_API_KEY:-}
+      KIE_API_KEY: ${KIE_API_KEY:-}
+      # Optional. Set it to require this bearer token from callers.
+      ADAPTER_TOKEN: ${ADAPTER_TOKEN:-}
+    ports:
+      - 127.0.0.1:8080:8080
