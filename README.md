@@ -84,6 +84,8 @@ messages, which may quote the prompt.
 | `POLL_INTERVAL_MS` | `2000` | Time between status checks. |
 | `MAX_WAIT_SECS` | `280` | Deadline of a whole job: uploads, polling, download (Lumiverse stops at 300 s). |
 | `MODELS_FILE` | empty | Extra models (JSON). |
+| `PROMPT_STYLE` | empty | Replaces every prompt line that starts with `Style:` (see below). |
+| `EDIT_PROMPT_PREFIX` | empty | Put before the prompt of a job that has source images. |
 | `WAVESPEED_BASE_URL` | `https://api.wavespeed.ai` | Provider API. |
 | `KIE_BASE_URL` | `https://api.kie.ai` | Provider API. |
 | `KIE_UPLOAD_BASE_URL` | `https://kieai.redpandaai.co` | Kie file upload API. |
@@ -105,8 +107,8 @@ services:
         condition: service_started
 
   image-adapter:
-    build: https://github.com/fr-timothe/openai-image-adapter.git#v0.1.0
-    image: openai-image-adapter:0.1.0
+    build: https://github.com/fr-timothe/openai-image-adapter.git#v0.2.0
+    image: openai-image-adapter:0.2.0
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
@@ -137,6 +139,23 @@ Image generation connection:
 - Model: `wavespeed/seedream-v5.5` or `kie/seedream-5.5`.
 
 Add source images (uploads, character or persona avatar) to run an edit.
+
+### Scene tool style
+
+Lumiverse's **Scene tool** mode ends every prompt with a hard-coded
+`Style: anime, detailed, high quality, vibrant colors.` line. It is also
+the only mode where auto-generation waits for the scene to change, so
+replace that line here rather than leave the mode:
+
+```yaml
+    environment:
+      PROMPT_STYLE: "Style: photorealistic photograph, 35mm lens, natural light, realistic skin texture."
+      EDIT_PROMPT_PREFIX: "Keep the face, hair and identity of the person in the reference image."
+```
+
+A prompt with no `Style:` line, such as one written in Custom prompt
+mode, keeps its own style. The prefix is added only when the request
+carries source images.
 
 ## Development
 
