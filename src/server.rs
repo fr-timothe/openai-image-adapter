@@ -2,7 +2,7 @@
 // Name:    server
 // Goal:    HTTP routes of the adapter (OpenAI Images API subset).
 // Exports: AppState, router
-// Depends: catalog, request, prompt, input, providers, output
+// Depends: catalog, request, input, providers, output
 // ==============================================================
 
 use std::sync::Arc;
@@ -121,17 +121,12 @@ async fn edits(
 async fn handle(
     state: &AppState,
     headers: &HeaderMap,
-    mut job: ImageJob,
+    job: ImageJob,
 ) -> Result<Json<Value>, AppError> {
     let entry = state.catalog.get(&job.model).ok_or_else(|| {
         AppError::BadRequest(format!("unknown model {}; see GET /v1/models", job.model))
     })?;
     let api_key = resolve_key(&state.upstream.config, entry.provider, headers)?;
-    job.prompt = state
-        .upstream
-        .config
-        .prompt
-        .apply(&job.prompt, !job.images.is_empty());
     let format = job.response_format;
     let (model, image_count) = (entry.id.clone(), job.images.len());
     let provider_job = input::build(entry, job)?;
