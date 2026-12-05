@@ -15,7 +15,6 @@ use serde_json::{Value, json};
 
 use openai_image_adapter::catalog::Catalog;
 use openai_image_adapter::config::{Config, ProviderEndpoint};
-use openai_image_adapter::prompt::PromptRules;
 use openai_image_adapter::server::{AppState, router};
 
 const RESULT_BYTES: &[u8] = b"\x89PNG fake result";
@@ -115,14 +114,6 @@ async fn start(adapter_token: Option<&str>) -> (String, Seen) {
 }
 
 async fn start_with_wait(adapter_token: Option<&str>, max_wait: Duration) -> (String, Seen) {
-    start_with(adapter_token, max_wait, PromptRules::default()).await
-}
-
-async fn start_with(
-    adapter_token: Option<&str>,
-    max_wait: Duration,
-    prompt: PromptRules,
-) -> (String, Seen) {
     let seen = Seen::default();
     let fake = spawn(fake_providers(seen.clone())).await;
     *seen.base.lock().unwrap() = fake.clone();
@@ -141,7 +132,6 @@ async fn start_with(
         },
         kie_upload_base_url: fake,
         models_file: None,
-        prompt,
     };
     let state = AppState::new(config, Catalog::builtin().unwrap()).unwrap();
     (spawn(router(state)).await, seen)
@@ -216,46 +206,6 @@ async fn kie_edit_uploads_the_source_then_returns_the_image() {
         create["input"].get("aspect_ratio").is_none(),
         "edits keep the source ratio"
     );
-}
-
-#[tokio::test]
-async fn prompt_rules_rewrite_a_scene_edit() {
-    let rules = PromptRules {
-        style: Some("Style: photorealistic photograph.".into()),
-        edit_prefix: Some("Keep the person of image 1.".into()),
-    };
-    let (adapter, seen) = start_with(None, Duration::from_secs(5), rules).await;
-    let form = reqwest::multipart::Form::new()
-        .text("model", "wavespeed/seedream-v5.5")
-        .text(
-            "prompt",
-            "A loft at night.
-Style: anime, detailed, high quality, vibrant colors.",
-        )
-        .text("response_format", "b64_json")
-        .part(
-            "image",
-            reqwest::multipart::Part::bytes(b"src".to_vec())
-                .file_name("source-0.png")
-                .mime_str("image/png")
-                .unwrap(),
-        );
-    let res = reqwest::Client::new()
-        .post(format!("{adapter}/v1/images/edits"))
-        .bearer_auth("ws-user-key")
-        .multipart(form)
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(res.status(), 200);
-    let sent = seen.body("ws:bytedance/seedream-v5.5/edit");
-    assert_eq!(
-        sent["prompt"],
-        "Keep the person of image 1.
-A loft at night.
-Style: photorealistic photograph."
-    );
-    assert_eq!(sent["images"], json!(["data:image/png;base64,c3Jj"]));
 }
 
 #[tokio::test]
