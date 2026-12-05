@@ -93,20 +93,38 @@ messages, which may quote the prompt.
 
 The image is built from this repository; there is no registry image.
 [`compose.yaml`](compose.yaml) is a standalone stack. To serve an app in
-another Compose project, copy the service into that project instead:
+another Compose project, copy the service into that project instead, and
+make the app depend on it:
 
 ```yaml
+services:
+  lumiverse:
+    # ... the app's own settings ...
+    depends_on:
+      image-adapter:
+        condition: service_started
+
   image-adapter:
     build: https://github.com/fr-timothe/openai-image-adapter.git#v0.1.0
     image: openai-image-adapter:0.1.0
     restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     environment:
       WAVESPEED_API_KEY: ${WAVESPEED_API_KEY:-}
       KIE_API_KEY: ${KIE_API_KEY:-}
 ```
 
 The app then reaches `http://image-adapter:8080/v1` over the project's
-network, and no port is published.
+network. With no `ports:` entry, nothing outside that network reaches the
+adapter: not the host's LAN, not the internet, not other Compose
+projects. Do not add a port or a reverse-proxy route; the adapter still
+reaches the providers, as outbound traffic is not blocked.
+
+`service_started` rather than `service_healthy`: the app only calls the
+adapter when it makes an image, so a broken adapter must not stop the
+app from starting.
 
 ## Use from Lumiverse
 

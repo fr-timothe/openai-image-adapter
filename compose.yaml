@@ -8,6 +8,9 @@ services:
     build: https://github.com/fr-timothe/openai-image-adapter.git#v0.1.0
     image: openai-image-adapter:0.1.0
     restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     environment:
       # Optional. Empty: callers send the provider key as their bearer token.
       WAVESPEED_API_KEY: ${WAVESPEED_API_KEY:-}
